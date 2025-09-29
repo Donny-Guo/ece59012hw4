@@ -54,15 +54,18 @@ export default function WeatherElement({ currentWeather, currentLocation, foreca
         </Text>
 
         <Pressable onPress={handleFavorite}>
-          <View style={{ flexDirection: 'row', justifyContent: "center", alignItems: "center", marginTop: 38, marginBottom: 40, }}>
+          <View style={{ flexDirection: 'row', justifyContent: "center", alignItems: "center", marginTop: 38, marginBottom: 40, height: 19}}>
             {isFavorite
               ? <MaterialIcons name="favorite" size={14} color="#FF0000" />
-              : <MaterialIcons name="favorite-border" size={14} color="#FF0000" />
+              : <>
+                  <MaterialIcons name="favorite-border" size={14} color="#FF0000" />
+                  <Text style={styles.addFavoriteText}>
+                    Add Favorite
+                  </Text>
+                </>
             }
 
-            <Text style={styles.addFavoriteText}>
-              Add Favorite
-            </Text>
+
           </View>
         </Pressable>
 

@@ -35,19 +35,26 @@ export default function App() {
 
   const isZipCodeValid: boolean = /(^\d{5}$)|(^\d{5}-\d{4}$)/.test(userInput);
 
-  const getForecastData = async (zipCode: string) => {
+  const getForecastData = async (zipCode: string): Promise<number> => {
     setLoading(true);
     const response = await fetchForecastData(zipCode);
     if (response != null) {
       setForecastData(response);
+      setLoading(false);
+      return 0; // success
     }
     setLoading(false);
+    return -1; // failure
   }
 
   useEffect(() => {
+    const validateUserInput = async () => {
+      if (await getForecastData(userInput) === 0) {
+        zipCode.current = userInput;
+      };
+    }
     if (isZipCodeValid) {
-      getForecastData(userInput);
-      zipCode.current = userInput;
+      validateUserInput();
     }
   }, [userInput]);
 
@@ -231,7 +238,7 @@ export default function App() {
               }
             }}>
               <View style={styles.searchResult}>
-                {isZipCodeValid
+                {isZipCodeValid && (userInput === currentLocation?.zipCode)
                   && (
                     loading
                       ? <ActivityIndicator />
