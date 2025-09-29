@@ -23,7 +23,7 @@ const SERVER_BASE_URL =
 export default function App() {
   const [loading, setLoading] = useState<boolean>(false);
   const [userInput, setUserInput] = useState<string>("");
-  const [showModal, setShowModal] = useState<boolean>(true);
+  const [showModal, setShowModal] = useState<boolean>(false);
   const [favorites, setFavorites] = useState<FavoriteItem[]>([]);
   const [forecastData, setForecastData] = useState<ForecastData | null>(null);
   const unit = useRef<Unit>("imperial");
@@ -50,7 +50,7 @@ export default function App() {
       zipCode.current = userInput;
     }
   }, [userInput]);
-  
+
 
   if (forecastData != null) {
     const {
@@ -113,9 +113,7 @@ export default function App() {
         "metric": forecast_day_metric,
         "imperial": forecast_day_imperial
       }
-      console.log("forecast weather:", forecastWeather);
     }
-    console.log("current weather:", currentWeather);
   }
 
 
@@ -126,7 +124,7 @@ export default function App() {
 
   const addFavorite = async () => {
     if (currentLocation != null) {
-      const {zipCode, name, region} = currentLocation;
+      const { zipCode, name, region } = currentLocation;
       const response: number = await postFavorite(zipCode, name, region, SERVER_BASE_URL);
       if (response != -1) { // if success
         getFavorites();
@@ -137,7 +135,7 @@ export default function App() {
   const removeFavorite = async (id: string, url: string) => {
     const response = await deleteFavorite(id, url);
     if (response === true) {
-      console.log("successfully remove item with id:", id);
+      // console.log("successfully remove item with id:", id);
       await getFavorites();
     }
   }
@@ -147,18 +145,23 @@ export default function App() {
   }, []);
 
   const favoriteElements = favorites.map(item => (
-    <FavoriteElement key={item.id} {...item} onDelete={async () => {
-      await removeFavorite(String(item.id), SERVER_BASE_URL);
-    }} />
+    <FavoriteElement key={item.id} {...item}
+      onDelete={async () => {
+        await removeFavorite(String(item.id), SERVER_BASE_URL);
+      }}
+      updateInput={() => {
+        setUserInput(item.zipCode);
+        setShowModal(false);
+      }}
+    />
   ));
-
-  console.log("favorites:", favorites);
 
   return (
     <SafeAreaProvider>
       <SafeAreaView style={styles.container}>
         <Pressable onPress={() => {
           setShowModal(true);
+          setUserInput("");
         }}>
           <View style={styles.searchBarContainer}>
             <FontAwesome name="search" size={15.6} color="#AAAAAA" style={styles.searchIcon} />
@@ -170,21 +173,21 @@ export default function App() {
 
         {
           (currentLocation != null) && (currentWeather != null) && (forecastWeather != null)
-            ? <WeatherElement 
-                currentLocation={currentLocation} 
-                currentWeather={currentWeather}
-                forecastWeather={forecastWeather}
-                unit={unit.current}
-                favorites={favorites}
-                url={SERVER_BASE_URL}
-                onAddFavorite={addFavorite}
-                onRemoveFavorite={removeFavorite}
-              />
+            ? <WeatherElement
+              currentLocation={currentLocation}
+              currentWeather={currentWeather}
+              forecastWeather={forecastWeather}
+              unit={unit.current}
+              favorites={favorites}
+              url={SERVER_BASE_URL}
+              onAddFavorite={addFavorite}
+              onRemoveFavorite={removeFavorite}
+            />
             : <Text style={{ marginTop: 12, }}>
               Touch the search bar to enter a zip code
             </Text>
         }
-        
+
 
       </SafeAreaView>
 
@@ -237,7 +240,7 @@ export default function App() {
                 }
               </View>
             </Pressable>
-            
+
 
             <Text style={{ fontSize: 20, marginBottom: 26 }}>
               Favorites:

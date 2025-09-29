@@ -1,15 +1,21 @@
-import {View, Text, Pressable, StyleSheet} from 'react-native';
+import { View, Text, Pressable, StyleSheet } from 'react-native';
 import { FavoriteItem } from '../utils';
 import LocationElement from './LocationElement';
 
 interface FavoriteElementProps extends FavoriteItem {
-  onDelete: () => Promise<void> 
+  onDelete: () => Promise<void>,
+  updateInput: () => void,
 }
 
-export default function FavoriteElement({name, region, zipCode, id, onDelete}: FavoriteElementProps){
+export default function FavoriteElement({ name, region, zipCode, id, onDelete, updateInput }: FavoriteElementProps) {
   return (
     <View style={styles.container}>
-      <LocationElement name={name} region={region} zipCode={zipCode} />
+      <Pressable style={{ flex: 1, flexDirection: 'row' }} onPress={updateInput}>
+        <View>
+          <LocationElement name={name} region={region} zipCode={zipCode} />
+        </View>
+      </Pressable>
+      
       <Pressable onPress={(e) => onDelete()}>
         <Text style={styles.buttonText}>Remove</Text>
       </Pressable>
@@ -24,7 +30,6 @@ const styles = StyleSheet.create({
     paddingRight: 18,
     paddingBottom: 4,
     paddingTop: 6,
-    justifyContent: 'space-between',
     flexDirection: 'row',
     borderBottomWidth: 1,
     borderBottomColor: "#CCCCCC"
