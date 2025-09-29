@@ -1,4 +1,8 @@
 import { Alert } from "react-native";
+
+const API_KEY = process.env.EXPO_PUBLIC_API_KEY;
+const API_BASE_URL = process.env.EXPO_PUBLIC_API_BASE_URL;
+
 export type Unit = "metric" | "imperial";
 export const TEMPERATURE_UNIT: Record<Unit, string> = {
   "metric": '\u2103',
@@ -15,7 +19,71 @@ export interface FavoriteItem {
   zipCode: string,
 };
 
-// send a get request to server in order to
+export interface ForecastData {
+  location: { name: string, region: string },
+  current: {
+    "temp_c": number, "temp_f": number,
+    "feelslike_c": number, "feelslike_f": number,
+    "wind_mph": number, "wind_kph": number,
+    "wind_dir": string
+  },
+  forecast: {
+    forecastday: {
+      date: string,
+      astro: {
+        sunrise: string,
+        sunset: string,
+      },
+      day: {
+        "maxtemp_c": number, "maxtemp_f": number,
+        "mintemp_c": number, "mintemp_f": number,
+        condition: {
+          icon: string,
+        }
+      }
+    }[]
+  }
+};
+
+export interface CurrentWeather {
+  "temp": number,
+  "feelslike": number,
+  "wind": number,
+  "wind_dir": string,
+  "sunrise": string,
+  "sunset": string
+}
+
+export interface CurrentLocation {
+  "name": string,
+  "region": string,
+  "zipCode": string
+}
+
+export interface ForecastWeather {
+  "date": string,
+  "maxTemp": number,
+  "minTemp": number,
+  "iconLink": string
+};
+
+// fetch forecast data from weather api
+export const fetchForecastData = async (zipCode: string): Promise<ForecastData | null> => {
+  try {
+    const response = await fetch(`${API_BASE_URL}/forecast.json?key=${API_KEY}&q=${zipCode}&days=3&aqi=no&alerts=no`);
+    const json = await response.json();
+    if (!response.ok) {
+      console.error(`Fail to get forecast data: ${json.error?.message}`)
+      return null;
+    }
+    return json;
+  } catch (error) {
+    console.error(getErrorMessage(error));
+    return null;
+  }
+}
+
+// send a get request to express server in order to
 // fetch all favorite locations
 export async function fetchFavorites(url: string): Promise<FavoriteItem[]> {
   try {
@@ -70,7 +138,7 @@ export async function deleteFavorite(id: string, url: string): Promise<boolean> 
       method: "DELETE"
     })
     if (response.ok) {
-      return true; 
+      return true;
     } else {
       Alert.alert(`Failed to delete favorite with id ${id}.`)
       return false;
